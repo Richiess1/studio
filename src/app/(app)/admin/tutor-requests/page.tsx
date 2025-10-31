@@ -24,7 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { users, subjects, reviews, type User } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -38,13 +38,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 const studentRequests = [
   {
     studentId: "student-1",
-    subject: "Calculus I",
-    request: "I'm struggling with derivatives and integrals, need someone who can explain concepts clearly with examples.",
+    subject: "Cálculo I",
+    request:
+      "Tengo dificultades con derivadas e integrales, necesito a alguien que pueda explicar los conceptos claramente con ejemplos.",
   },
   {
     studentId: "student-2",
-    subject: "Introduction to Python",
-    request: "I am a complete beginner and need help with basic syntax, loops, and data structures. A patient tutor would be great.",
+    subject: "Introducción a Python",
+    request:
+      "Soy un principiante total y necesito ayuda con la sintaxis básica, bucles y estructuras de datos. Un tutor paciente sería genial.",
   },
 ];
 
@@ -53,7 +55,9 @@ export default function TutorRequestsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleGetSuggestions = async (request: (typeof studentRequests)[0]) => {
+  const handleGetSuggestions = async (
+    request: (typeof studentRequests)[0]
+  ) => {
     setIsLoading(true);
     setSuggestions([]);
 
@@ -67,7 +71,7 @@ export default function TutorRequestsPage() {
         (r) =>
           `Tutor ${
             users.find((u) => u.id === r.tutorId)?.name
-          }: ${r.comment} (Rating: ${r.rating}/5)`
+          }: ${r.comment} (Calificación: ${r.rating}/5)`
       )
       .join("\n");
 
@@ -77,35 +81,35 @@ export default function TutorRequestsPage() {
       tutorAvailability,
       studentReviews,
     });
-    
+
     setSuggestions(suggestedTutorNames);
     setIsLoading(false);
   };
-  
+
   const handleAssign = (tutorName: string) => {
     toast({
-        title: "Tutor Assigned!",
-        description: `${tutorName} has been assigned to the student.`,
-    })
-  }
+      title: "¡Tutor Asignado!",
+      description: `${tutorName} ha sido asignado al estudiante.`,
+    });
+  };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>AI-Powered Tutor Matching</CardTitle>
+        <CardTitle>Asignación de Tutores con IA</CardTitle>
         <CardDescription>
-          Review student tutoring requests and use AI to find the perfect
-          tutor match.
+          Revisa las solicitudes de tutoría de los estudiantes y usa la IA para
+          encontrar la pareja de tutor perfecta.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Student</TableHead>
-              <TableHead>Subject</TableHead>
-              <TableHead>Request</TableHead>
-              <TableHead className="text-right">Action</TableHead>
+              <TableHead>Estudiante</TableHead>
+              <TableHead>Asignatura</TableHead>
+              <TableHead>Solicitud</TableHead>
+              <TableHead className="text-right">Acción</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -124,7 +128,9 @@ export default function TutorRequestsPage() {
                           alt={student.name}
                           data-ai-hint={studentAvatar?.imageHint}
                         />
-                        <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                        <AvatarFallback>
+                          {student.name.charAt(0)}
+                        </AvatarFallback>
                       </Avatar>
                       <span className="font-medium">{student.name}</span>
                     </div>
@@ -136,17 +142,19 @@ export default function TutorRequestsPage() {
                   <TableCell className="text-right">
                     <Dialog onOpenChange={() => setSuggestions([])}>
                       <DialogTrigger asChild>
-                        <Button variant="outline">Match Tutor</Button>
+                        <Button variant="outline">Asignar Tutor</Button>
                       </DialogTrigger>
                       <DialogContent className="sm:max-w-[625px]">
                         <DialogHeader>
-                          <DialogTitle className="flex items-center gap-2"><Sparkles className="text-primary"/> AI Matcher</DialogTitle>
+                          <DialogTitle className="flex items-center gap-2">
+                            <Sparkles className="text-primary" /> Asignador IA
+                          </DialogTitle>
                           <DialogDescription>
-                            Find the best tutor for{" "}
+                            Encuentra el mejor tutor para{" "}
                             <span className="font-semibold text-foreground">
                               {student.name}
                             </span>{" "}
-                            in{" "}
+                            en{" "}
                             <span className="font-semibold text-foreground">
                               {request.subject}
                             </span>
@@ -154,52 +162,94 @@ export default function TutorRequestsPage() {
                           </DialogDescription>
                         </DialogHeader>
                         <div className="text-sm">
-                            <p className="font-semibold">Student's Request:</p>
-                            <p className="text-muted-foreground p-2 bg-muted rounded-md mt-1">"{request.request}"</p>
+                          <p className="font-semibold">
+                            Solicitud del Estudiante:
+                          </p>
+                          <p className="text-muted-foreground p-2 bg-muted rounded-md mt-1">
+                            "{request.request}"
+                          </p>
                         </div>
                         <div className="mt-4">
-                            <h3 className="font-semibold mb-2">Suggested Tutors</h3>
-                            {isLoading ? (
-                                <div className="space-y-3">
-                                    <Skeleton className="h-[76px] w-full rounded-xl" />
-                                    <Skeleton className="h-[76px] w-full rounded-xl" />
-                                </div>
-                            ) : suggestions.length > 0 ? (
-                                <div className="grid gap-4">
-                                {suggestions.map((tutorName, i) => {
-                                    const tutor = users.find(u => u.name === tutorName);
-                                    if (!tutor) return null;
-                                    const tutorAvatar = PlaceHolderImages.find(p => p.id === tutor.avatar);
-                                    return (
-                                        <div key={i} className="flex items-center justify-between p-3 border rounded-lg">
-                                            <div className="flex items-center gap-3">
-                                                 <Avatar>
-                                                    <AvatarImage src={tutorAvatar?.imageUrl} alt={tutor.name} data-ai-hint={tutorAvatar?.imageHint} />
-                                                    <AvatarFallback>{tutor.name.charAt(0)}</AvatarFallback>
-                                                </Avatar>
-                                                <div>
-                                                    <p className="font-bold">{tutor.name}</p>
-                                                    <p className="text-xs text-muted-foreground">{tutor.subjects?.join(', ')}</p>
-                                                </div>
-                                            </div>
-                                            <Button size="sm" onClick={() => handleAssign(tutor.name)}>
-                                                <UserCheck className="h-4 w-4 mr-2" /> Assign
-                                            </Button>
-                                        </div>
-                                    )
-                                })}
-                                </div>
-                            ) : (
-                                <div className="text-center py-8 text-muted-foreground border-2 border-dashed rounded-lg">
-                                    <Bot className="mx-auto h-8 w-8 mb-2" />
-                                    <p>AI suggestions will appear here.</p>
-                                </div>
-                            )}
+                          <h3 className="font-semibold mb-2">
+                            Tutores Sugeridos
+                          </h3>
+                          {isLoading ? (
+                            <div className="space-y-3">
+                              <Skeleton className="h-[76px] w-full rounded-xl" />
+                              <Skeleton className="h-[76px] w-full rounded-xl" />
+                            </div>
+                          ) : suggestions.length > 0 ? (
+                            <div className="grid gap-4">
+                              {suggestions.map((tutorName, i) => {
+                                const tutor = users.find(
+                                  (u) => u.name === tutorName
+                                );
+                                if (!tutor) return null;
+                                const tutorAvatar = PlaceHolderImages.find(
+                                  (p) => p.id === tutor.avatar
+                                );
+                                return (
+                                  <div
+                                    key={i}
+                                    className="flex items-center justify-between p-3 border rounded-lg"
+                                  >
+                                    <div className="flex items-center gap-3">
+                                      <Avatar>
+                                        <AvatarImage
+                                          src={tutorAvatar?.imageUrl}
+                                          alt={tutor.name}
+                                          data-ai-hint={
+                                            tutorAvatar?.imageHint
+                                          }
+                                        />
+                                        <AvatarFallback>
+                                          {tutor.name.charAt(0)}
+                                        </AvatarFallback>
+                                      </Avatar>
+                                      <div>
+                                        <p className="font-bold">
+                                          {tutor.name}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground">
+                                          {tutor.subjects?.join(", ")}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <Button
+                                      size="sm"
+                                      onClick={() => handleAssign(tutor.name)}
+                                    >
+                                      <UserCheck className="h-4 w-4 mr-2" />{" "}
+                                      Asignar
+                                    </Button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div className="text-center py-8 text-muted-foreground border-2 border-dashed rounded-lg">
+                              <Bot className="mx-auto h-8 w-8 mb-2" />
+                              <p>
+                                Las sugerencias de IA aparecerán aquí.
+                              </p>
+                            </div>
+                          )}
                         </div>
                         <DialogFooter>
-                            <Button variant="default" onClick={() => handleGetSuggestions(request)} disabled={isLoading}>
-                                 {isLoading ? 'Thinking...' : <><Bot className="h-4 w-4 mr-2" /> Get AI Suggestions</>}
-                            </Button>
+                          <Button
+                            variant="default"
+                            onClick={() => handleGetSuggestions(request)}
+                            disabled={isLoading}
+                          >
+                            {isLoading ? (
+                              "Pensando..."
+                            ) : (
+                              <>
+                                <Bot className="h-4 w-4 mr-2" /> Obtener
+                                Sugerencias de IA
+                              </>
+                            )}
+                          </Button>
                         </DialogFooter>
                       </DialogContent>
                     </Dialog>

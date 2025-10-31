@@ -29,7 +29,7 @@ import { getAuth } from "firebase/auth";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
-  
+
   const userDocRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(getFirestore(), "users", user.uid);
@@ -38,22 +38,31 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { data: userProfile, isLoading: isProfileLoading } = useDoc(userDocRef);
 
   const navItems = [
-    { label: "Dashboard", href: "/dashboard", icon: <Home /> },
-    { label: "Schedule", href: "/schedule", icon: <Calendar /> },
-    { label: "Become a Tutor", href: "/tutor-application", icon: <GraduationCap /> },
+    { label: "Panel", href: "/dashboard", icon: <Home /> },
+    { label: "Horario", href: "/schedule", icon: <Calendar /> },
+    {
+      label: "Conviértete en Tutor",
+      href: "/tutor-application",
+      icon: <GraduationCap />,
+    },
     { label: "Admin", href: "/admin", icon: <Shield />, role: "admin" },
-    { label: "AI Matching", href: "/admin/tutor-requests", icon: <GanttChartSquare />, role: "admin"},
+    {
+      label: "Asignación IA",
+      href: "/admin/tutor-requests",
+      icon: <GanttChartSquare />,
+      role: "admin",
+    },
   ];
 
   const handleLogout = () => {
     getAuth().signOut();
-  }
+  };
 
   const isLoading = isUserLoading || isProfileLoading;
 
   if (isLoading) {
     return (
-       <div className="flex min-h-screen w-full">
+      <div className="flex min-h-screen w-full">
         <div className="hidden w-64 flex-col border-r bg-gray-100 p-4 dark:bg-gray-800 md:flex">
           <div className="mb-8 flex items-center gap-2">
             <Skeleton className="h-8 w-8" />
@@ -91,16 +100,27 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <DashboardNav items={navItems} userRole={userProfile?.role} />
         </SidebarContent>
         <SidebarFooter>
-            <Button variant="ghost" onClick={handleLogout} className="m-2">
-                <LogOut className="mr-2" /> Logout
-            </Button>
+          <Button variant="ghost" onClick={handleLogout} className="m-2">
+            <LogOut className="mr-2" /> Cerrar Sesión
+          </Button>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
           <SidebarTrigger className="sm:hidden" />
           <div className="flex-1" />
-          {user && <UserNav user={{id: user.uid, email: user.email!, name: user.displayName || 'User', role: userProfile?.role || 'student', avatar: 'student-1', year: 1}} />}
+          {user && (
+            <UserNav
+              user={{
+                id: user.uid,
+                email: user.email!,
+                name: user.displayName || "Usuario",
+                role: userProfile?.role || "student",
+                avatar: "student-1",
+                year: 1,
+              }}
+            />
+          )}
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
           {children}

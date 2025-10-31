@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import * as z from "zod"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -13,125 +13,145 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
+} from "@/components/ui/form";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { useToast } from "@/hooks/use-toast"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { subjects } from "@/lib/data"
-import { Check } from "lucide-react"
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { subjects } from "@/lib/data";
+import { Check } from "lucide-react";
 
 const applicationFormSchema = z.object({
-  subjects: z.array(z.string()).refine((value) => value.some((item) => item), {
-    message: "You have to select at least one subject.",
-  }),
+  subjects: z
+    .array(z.string())
+    .refine((value) => value.some((item) => item), {
+      message: "Tienes que seleccionar al menos una asignatura.",
+    }),
   statement: z
     .string()
     .min(50, {
-      message: "Your statement must be at least 50 characters.",
+      message: "Tu declaración debe tener al menos 50 caracteres.",
     })
     .max(500, {
-      message: "Your statement must not be longer than 500 characters.",
+      message: "Tu declaración no debe tener más de 500 caracteres.",
     }),
-})
+});
 
-type ApplicationFormValues = z.infer<typeof applicationFormSchema>
+type ApplicationFormValues = z.infer<typeof applicationFormSchema>;
 
 // This can come from your database or API.
 const defaultValues: Partial<ApplicationFormValues> = {
   subjects: [],
   statement: "",
-}
+};
 
 export default function TutorApplicationPage() {
-  const { toast } = useToast()
+  const { toast } = useToast();
 
   const form = useForm<ApplicationFormValues>({
     resolver: zodResolver(applicationFormSchema),
     defaultValues,
-  })
+  });
 
   function onSubmit(data: ApplicationFormValues) {
     toast({
-      title: "Application Submitted!",
+      title: "¡Solicitud Enviada!",
       description: (
         <div className="mt-2 w-[340px] rounded-md bg-slate-950 p-4 text-white">
-          <p className="text-lg font-semibold">Thank you for applying.</p>
-          <p>We have received your application and will review it shortly. You'll be notified of the outcome.</p>
+          <p className="text-lg font-semibold">Gracias por solicitar.</p>
+          <p>
+            Hemos recibido tu solicitud y la revisaremos en breve. Serás
+            notificado del resultado.
+          </p>
         </div>
       ),
-      action: <Check className="text-green-500" />
-    })
+      action: <Check className="text-green-500" />,
+    });
     form.reset();
   }
 
   return (
     <Card>
-        <CardHeader>
-            <CardTitle>Become a Tutor</CardTitle>
-            <CardDescription>
-                Apply to become a peer tutor and help other students succeed. Select the subjects you're proficient in and tell us why you'd be a great tutor.
-            </CardDescription>
-        </CardHeader>
-        <CardContent>
-            <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                <FormField
-                control={form.control}
-                name="subjects"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Subjects</FormLabel>
-                    <Select onValueChange={(value) => field.onChange([...(field.value || []), value])} defaultValue="">
-                        <FormControl>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select subjects you can teach" />
-                        </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                        {subjects.map(subject => (
-                            <SelectItem key={subject.id} value={subject.name}>{subject.name}</SelectItem>
-                        ))}
-                        </SelectContent>
-                    </Select>
-                     <FormDescription>
-                        You can select multiple subjects. Currently selected: {field.value?.join(', ') || 'None'}
-                    </FormDescription>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="statement"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Personal Statement</FormLabel>
+      <CardHeader>
+        <CardTitle>Conviértete en Tutor</CardTitle>
+        <CardDescription>
+          Solicita convertirte en tutor y ayuda a otros estudiantes a tener
+          éxito. Selecciona las asignaturas en las que eres competente y dinos
+          por qué serías un gran tutor.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <FormField
+              control={form.control}
+              name="subjects"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Asignaturas</FormLabel>
+                  <Select
+                    onValueChange={(value) =>
+                      field.onChange([...(field.value || []), value])
+                    }
+                    defaultValue=""
+                  >
                     <FormControl>
-                        <Textarea
-                        placeholder="Tell us a little bit about yourself and your teaching philosophy..."
-                        className="resize-none"
-                        {...field}
-                        />
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecciona las asignaturas que puedes enseñar" />
+                      </SelectTrigger>
                     </FormControl>
-                    <FormDescription>
-                        Why do you want to be a tutor? What makes you a good candidate?
-                    </FormDescription>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <Button type="submit">Submit Application</Button>
-            </form>
-            </Form>
-        </CardContent>
+                    <SelectContent>
+                      {subjects.map((subject) => (
+                        <SelectItem key={subject.id} value={subject.name}>
+                          {subject.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>
+                    Puedes seleccionar múltiples asignaturas. Actualmente
+                    seleccionadas: {field.value?.join(", ") || "Ninguna"}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="statement"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Declaración Personal</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Cuéntanos un poco sobre ti y tu filosofía de enseñanza..."
+                      className="resize-none"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    ¿Por qué quieres ser tutor? ¿Qué te hace un buen candidato?
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit">Enviar Solicitud</Button>
+          </form>
+        </Form>
+      </CardContent>
     </Card>
-
-  )
+  );
 }

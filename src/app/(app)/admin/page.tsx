@@ -26,28 +26,28 @@ export default function AdminPage() {
     <Tabs defaultValue="applications">
       <div className="flex items-center">
         <TabsList>
-          <TabsTrigger value="applications">Tutor Applications</TabsTrigger>
-          <TabsTrigger value="users">Users</TabsTrigger>
-          <TabsTrigger value="subjects">Subjects</TabsTrigger>
+          <TabsTrigger value="applications">Solicitudes de Tutor</TabsTrigger>
+          <TabsTrigger value="users">Usuarios</TabsTrigger>
+          <TabsTrigger value="subjects">Asignaturas</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="applications">
         <Card>
           <CardHeader>
-            <CardTitle>Tutor Applications</CardTitle>
+            <CardTitle>Solicitudes de Tutor</CardTitle>
             <CardDescription>
-              Review and approve or reject applications from students wanting to
-              become tutors.
+              Revisa y aprueba o rechaza las solicitudes de estudiantes que
+              quieren convertirse en tutores.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Subjects</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>Estudiante</TableHead>
+                  <TableHead>Asignaturas</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -89,7 +89,11 @@ export default function AdminPage() {
                               : "destructive"
                           }
                         >
-                          {app.status}
+                          {app.status === "pending"
+                            ? "Pendiente"
+                            : app.status === "approved"
+                            ? "Aprobado"
+                            : "Rechazado"}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
@@ -97,11 +101,11 @@ export default function AdminPage() {
                           <div className="flex gap-2 justify-end">
                             <Button variant="outline" size="icon">
                               <Check className="h-4 w-4" />
-                              <span className="sr-only">Approve</span>
+                              <span className="sr-only">Aprobar</span>
                             </Button>
                             <Button variant="destructive" size="icon">
                               <X className="h-4 w-4" />
-                              <span className="sr-only">Reject</span>
+                              <span className="sr-only">Rechazar</span>
                             </Button>
                           </div>
                         )}
@@ -117,16 +121,18 @@ export default function AdminPage() {
       <TabsContent value="users">
         <Card>
           <CardHeader>
-            <CardTitle>Users</CardTitle>
-            <CardDescription>Manage all users on the platform.</CardDescription>
+            <CardTitle>Usuarios</CardTitle>
+            <CardDescription>
+              Gestiona todos los usuarios de la plataforma.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Year</TableHead>
+                  <TableHead>Nombre</TableHead>
+                  <TableHead>Rol</TableHead>
+                  <TableHead>Año</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -174,30 +180,34 @@ export default function AdminPage() {
           </CardContent>
         </Card>
       </TabsContent>
-       <TabsContent value="subjects">
+      <TabsContent value="subjects">
         <Card>
           <CardHeader>
-            <CardTitle>Subjects</CardTitle>
-            <CardDescription>Manage all available tutoring subjects.</CardDescription>
+            <CardTitle>Asignaturas</CardTitle>
+            <CardDescription>
+              Gestiona todas las asignaturas de tutoría disponibles.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Subject Name</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {subjects.map((subject) => (
-                        <TableRow key={subject.id}>
-                            <TableCell className="font-medium">{subject.name}</TableCell>
-                            <TableCell className="text-right">
-                                <Button variant="ghost" size="sm">Edit</Button>
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nombre de la Asignatura</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {subjects.map((subject) => (
+                  <TableRow key={subject.id}>
+                    <TableCell className="font-medium">{subject.name}</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="sm">
+                        Editar
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
             </Table>
           </CardContent>
         </Card>

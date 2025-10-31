@@ -11,15 +11,15 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const AutomatedTutorMatchingInputSchema = z.object({
-  studentRequest: z.string().describe('The student request for tutoring.'),
-  subject: z.string().describe('The subject for which tutoring is requested.'),
-  tutorAvailability: z.string().describe('The availability of tutors.'),
-  studentReviews: z.string().describe('Student reviews of tutors.'),
+  studentRequest: z.string().describe('La solicitud de tutoría del estudiante.'),
+  subject: z.string().describe('La asignatura para la que se solicita la tutoría.'),
+  tutorAvailability: z.string().describe('La disponibilidad de los tutores.'),
+  studentReviews: z.string().describe('Reseñas de los estudiantes sobre los tutores.'),
 });
 export type AutomatedTutorMatchingInput = z.infer<typeof AutomatedTutorMatchingInputSchema>;
 
 const AutomatedTutorMatchingOutputSchema = z.object({
-  suggestedTutors: z.array(z.string()).describe('A list of suggested tutors based on the student request.'),
+  suggestedTutors: z.array(z.string()).describe('Una lista de tutores sugeridos basada en la solicitud del estudiante.'),
 });
 export type AutomatedTutorMatchingOutput = z.infer<typeof AutomatedTutorMatchingOutputSchema>;
 
@@ -31,14 +31,14 @@ const suggestTutorsPrompt = ai.definePrompt({
   name: 'suggestTutorsPrompt',
   input: {schema: AutomatedTutorMatchingInputSchema},
   output: {schema: AutomatedTutorMatchingOutputSchema},
-  prompt: `You are an AI assistant helping to match students with suitable tutors. Analyze the student's request, considering the subject matter, tutor availability, and student reviews of tutors to suggest the best tutors for the student.
+  prompt: `Eres un asistente de IA que ayuda a emparejar estudiantes con tutores adecuados. Analiza la solicitud del estudiante, considerando la materia, la disponibilidad del tutor y las reseñas de los estudiantes sobre los tutores para sugerir los mejores tutores para el estudiante.
 
-Student Request: {{{studentRequest}}}
-Subject: {{{subject}}}
-Tutor Availability: {{{tutorAvailability}}}
-Student Reviews: {{{studentReviews}}}
+Solicitud del estudiante: {{{studentRequest}}}
+Asignatura: {{{subject}}}
+Disponibilidad del tutor: {{{tutorAvailability}}}
+Reseñas de los estudiantes: {{{studentReviews}}}
 
-Based on this information, suggest a list of tutors who would be a good fit for the student.`,
+Basado en esta información, sugiere una lista de tutores que serían una buena opción para el estudiante.`,
 });
 
 const automatedTutorMatchingFlow = ai.defineFlow(

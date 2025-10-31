@@ -38,25 +38,32 @@ export default function SignupPage() {
   useEffect(() => {
     if (!isUserLoading && user) {
       const db = getFirestore();
-      const [firstName, lastName] = fullName.split(' ');
-      
+      const [firstName, lastName] = fullName.split(" ");
+
       const userDocRef = doc(db, "users", user.uid);
-      setDocumentNonBlocking(userDocRef, {
-        id: user.uid,
-        role: "student",
-      }, { merge: true });
+      setDocumentNonBlocking(
+        userDocRef,
+        {
+          id: user.uid,
+          role: "student",
+        },
+        { merge: true }
+      );
 
       const studentDocRef = doc(db, "students", user.uid);
-      setDocumentNonBlocking(studentDocRef, {
-        id: user.uid,
-        userId: user.uid,
-        firstName: firstName || '',
-        lastName: lastName || '',
-        email: user.email,
-        major: "Undeclared", // Default value
-        year: 1, // Default value
-      }, { merge: true });
-
+      setDocumentNonBlocking(
+        studentDocRef,
+        {
+          id: user.uid,
+          userId: user.uid,
+          firstName: firstName || "",
+          lastName: lastName || "",
+          email: user.email,
+          major: "No Declarado", // Default value
+          year: 1, // Default value
+        },
+        { merge: true }
+      );
 
       router.push("/dashboard");
     }
@@ -69,19 +76,25 @@ export default function SignupPage() {
           <div className="flex justify-center mb-4">
             <Logo />
           </div>
-          <CardTitle className="text-2xl font-headline">Sign Up</CardTitle>
+          <CardTitle className="text-2xl font-headline">Regístrate</CardTitle>
           <CardDescription>
-            Create your student account to get started.
+            Crea tu cuenta de estudiante para comenzar.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="full-name">Full Name</Label>
-              <Input id="full-name" placeholder="Max Robinson" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              <Label htmlFor="full-name">Nombre Completo</Label>
+              <Input
+                id="full-name"
+                placeholder="Maximiliano Robinson"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+              />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Correo Electrónico</Label>
               <Input
                 id="email"
                 type="email"
@@ -92,17 +105,22 @@ export default function SignupPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Label htmlFor="password">Contraseña</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
             </div>
             <Button onClick={handleSignup} className="w-full">
-              Create an account
+              Crear una cuenta
             </Button>
           </div>
           <div className="mt-4 text-center text-sm">
-            Already have an account?{" "}
+            ¿Ya tienes una cuenta?{" "}
             <Link href="/login" className="underline">
-              Login
+              Iniciar Sesión
             </Link>
           </div>
         </CardContent>

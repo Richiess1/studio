@@ -34,107 +34,106 @@ export interface Session {
 }
 
 export interface Review {
-  id: string,
+  id: string;
   tutorId: string;
   studentId: string;
   rating: number;
   comment: string;
 }
 
-
 export const users: User[] = [
   {
     id: "admin-1",
-    name: "Dr. Evelyn Reed",
-    email: "admin@university.edu",
+    name: "Dra. Evelyn Reed",
+    email: "admin@universidad.edu",
     role: "admin",
     avatar: "admin-user",
     year: 5,
   },
   {
     id: "student-1",
-    name: "Alice Johnson",
-    email: "alice.j@university.edu",
+    name: "Alicia Johnson",
+    email: "alicia.j@universidad.edu",
     role: "student",
     avatar: "student-1",
     year: 2,
   },
   {
     id: "student-2",
-    name: "Bob Williams",
-    email: "bob.w@university.edu",
+    name: "Roberto Williams",
+    email: "roberto.w@universidad.edu",
     role: "student",
     avatar: "student-2",
     year: 1,
   },
   {
     id: "tutor-1",
-    name: "Jane Doe",
-    email: "jane.d@university.edu",
+    name: "Juana Doe",
+    email: "juana.d@universidad.edu",
     role: "tutor",
     avatar: "tutor-1",
     year: 4,
-    subjects: ["Calculus I", "Linear Algebra"],
-    availability: "Mon 10-12, Wed 14-16",
+    subjects: ["Cálculo I", "Álgebra Lineal"],
+    availability: "Lun 10-12, Mié 14-16",
   },
   {
     id: "tutor-2",
-    name: "John Smith",
-    email: "john.s@university.edu",
+    name: "Juan Smith",
+    email: "juan.s@universidad.edu",
     role: "tutor",
     avatar: "tutor-2",
     year: 3,
-    subjects: ["Introduction to Python", "Data Structures"],
-    availability: "Tue 9-11, Thu 13-15",
+    subjects: ["Introducción a Python", "Estructuras de Datos"],
+    availability: "Mar 9-11, Jue 13-15",
   },
   {
     id: "tutor-3",
-    name: "Emily White",
-    email: "emily.w@university.edu",
+    name: "Emilia White",
+    email: "emilia.w@universidad.edu",
     role: "tutor",
     avatar: "tutor-3",
     year: 4,
-    subjects: ["Organic Chemistry", "Biochemistry"],
-    availability: "Fri 10-13",
+    subjects: ["Química Orgánica", "Bioquímica"],
+    availability: "Vie 10-13",
   },
   {
     id: "tutor-4",
-    name: "Michael Brown",
-    email: "michael.b@university.edu",
+    name: "Miguel Brown",
+    email: "miguel.b@universidad.edu",
     role: "tutor",
     avatar: "tutor-4",
     year: 3,
-    subjects: ["Calculus I", "Physics I"],
-    availability: "Mon 15-17, Wed 10-12",
+    subjects: ["Cálculo I", "Física I"],
+    availability: "Lun 15-17, Mié 10-12",
   },
 ];
 
 export const subjects: Subject[] = [
-  { id: "subj-1", name: "Calculus I" },
-  { id: "subj-2", name: "Linear Algebra" },
-  { id: "subj-3", name: "Introduction to Python" },
-  { id: "subj-4", name: "Data Structures" },
-  { id: "subj-5", name: "Organic Chemistry" },
-  { id: "subj-6", name: "Biochemistry" },
-  { id: "subj-7", name: "Physics I" },
-  { id: "subj-8", name: "English Literature" },
+  { id: "subj-1", name: "Cálculo I" },
+  { id: "subj-2", name: "Álgebra Lineal" },
+  { id: "subj-3", name: "Introducción a Python" },
+  { id: "subj-4", name: "Estructuras de Datos" },
+  { id: "subj-5", name: "Química Orgánica" },
+  { id: "subj-6", name: "Bioquímica" },
+  { id: "subj-7", name: "Física I" },
+  { id: "subj-8", name: "Literatura Inglesa" },
 ];
 
 export const tutorApplications: TutorApplication[] = [
   {
     id: "app-1",
     studentId: "student-2",
-    subjects: ["English Literature"],
+    subjects: ["Literatura Inglesa"],
     statement:
-      "I have a passion for literature and a strong academic record. I would love to help other students appreciate the nuances of classic texts.",
+      "Tengo una pasión por la literatura y un sólido expediente académico. Me encantaría ayudar a otros estudiantes a apreciar los matices de los textos clásicos.",
     status: "pending",
   },
   {
     id: "app-2",
     studentId: "student-1",
-    subjects: ["Calculus I"],
+    subjects: ["Cálculo I"],
     statement:
-      "I previously struggled with Calculus but worked hard to master it. I believe my journey gives me a unique perspective to help others who find it challenging.",
+      "Anteriormente tuve dificultades con Cálculo, pero trabajé duro para dominarlo. Creo que mi viaje me da una perspectiva única para ayudar a otros que lo encuentran desafiante.",
     status: "approved",
   },
 ];
@@ -144,57 +143,67 @@ export const sessions: Session[] = [
     id: "sess-1",
     studentId: "student-1",
     tutorId: "tutor-1",
-    subject: "Calculus I",
-    dateTime: new Date(new Date().setDate(new Date().getDate() + 2)).toISOString(),
+    subject: "Cálculo I",
+    dateTime: new Date(
+      new Date().setDate(new Date().getDate() + 2)
+    ).toISOString(),
     status: "Scheduled",
   },
   {
     id: "sess-2",
     studentId: "student-1",
     tutorId: "tutor-1",
-    subject: "Calculus I",
-    dateTime: new Date(new Date().setDate(new Date().getDate() + 7)).toISOString(),
+    subject: "Cálculo I",
+    dateTime: new Date(
+      new Date().setDate(new Date().getDate() + 7)
+    ).toISOString(),
     status: "Scheduled",
   },
   {
     id: "sess-3",
     studentId: "student-2",
     tutorId: "tutor-2",
-    subject: "Introduction to Python",
-    dateTime: new Date(new Date().setDate(new Date().getDate() + 3)).toISOString(),
+    subject: "Introducción a Python",
+    dateTime: new Date(
+      new Date().setDate(new Date().getDate() + 3)
+    ).toISOString(),
     status: "Scheduled",
   },
   {
     id: "sess-4",
     studentId: "student-1",
     tutorId: "tutor-1",
-    subject: "Linear Algebra",
-    dateTime: new Date(new Date().setDate(new Date().getDate() - 5)).toISOString(),
+    subject: "Álgebra Lineal",
+    dateTime: new Date(
+      new Date().setDate(new Date().getDate() - 5)
+    ).toISOString(),
     status: "Completed",
   },
 ];
 
-
 export const reviews: Review[] = [
-    {
-        id: 'rev-1',
-        tutorId: 'tutor-1',
-        studentId: 'student-1',
-        rating: 5,
-        comment: 'Jane is an amazing tutor! She explains complex concepts in a very understandable way.'
-    },
-    {
-        id: 'rev-2',
-        tutorId: 'tutor-2',
-        studentId: 'student-2',
-        rating: 4,
-        comment: 'John is very patient and knowledgeable. He helped me a lot with my Python assignments.'
-    },
-     {
-        id: 'rev-3',
-        tutorId: 'tutor-4',
-        studentId: 'student-1',
-        rating: 3,
-        comment: 'Michael knows his stuff, but sometimes the explanations are a bit too fast for me.'
-    }
-]
+  {
+    id: "rev-1",
+    tutorId: "tutor-1",
+    studentId: "student-1",
+    rating: 5,
+    comment:
+      "¡Juana es una tutora increíble! Explica conceptos complejos de una manera muy comprensible.",
+  },
+  {
+    id: "rev-2",
+    tutorId: "tutor-2",
+    studentId: "student-2",
+    rating: 4,
+    comment:
+      "Juan es muy paciente y conocedor. Me ayudó mucho con mis tareas de Python.",
+  },
+  {
+    id: "rev-3",
+    tutorId: "tutor-4",
+    studentId: "student-1",
+    rating: 3,
+    comment:
+      "Miguel sabe lo que hace, pero a veces las explicaciones son un poco rápidas para mí.",
+  },
+];
