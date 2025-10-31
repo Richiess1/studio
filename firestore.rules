@@ -1,0 +1,211 @@
+/**
+ * @file Firestore Security Rules for the tutoring platform.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a role-based access control model with owner-only access for user-specific data.
+ * It ensures that only authenticated users can access certain data and that only authorized users can modify it.
+ * The rules are designed to be simple, robust, and easily debuggable, following the principles of Authorization Independence and QAPs (Rules are not Filters).
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user profiles, including their role (student, tutor, or admin).
+ * - /students/{studentId}: Stores student-specific data, with a `userId` field linking to the corresponding user document.
+ * - /tutors/{tutorId}: Stores tutor-specific data, including subjects they can teach (`subjectIds`) and an approval status (`isApproved`).
+ * - /subjects/{subjectId}: Stores information about the subjects offered for tutoring.
+ * - /tutoringSessions/{tutoringSessionId}: Stores details of scheduled tutoring sessions, including references to the student, tutor, and subject involved.
+ * - /admins/{adminId}: Stores administrator-specific data, with a `userId` field linking to the corresponding user document.
+ *
+ * Key Security Decisions:
+ * - Users can only access and modify their own user document (`/users/{userId}`).
+ * - Students and tutors can only access their own profiles (`/students/{studentId}` and `/tutors/{tutorId}`).
+ * - Subjects are publicly readable but can only be managed by admins (`/subjects/{subjectId}`).
+ * - Tutoring sessions can only be accessed by the student, tutor, or an admin involved in the session (`/tutoringSessions/{tutoringSessionId}`).
+ * - Only admins can create, update, or delete admin profiles (`/admins/{adminId}`).
+ *
+ * Denormalization for Authorization:
+ * The `role` field in the `/users/{userId}` document is used to determine user permissions.  We avoid complex queries by directly associating user IDs with relevant documents (e.g., `studentId` and `tutorId` in `tutoringSessions`).
+ *
+ * Structural Segregation:
+ * User data is segregated into separate collections based on user type (student, tutor, admin).
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Manages user profiles, including their role (student, tutor, or admin). Only the authenticated user can read/write their own profile.
+     * @path /users/{userId}
+     * @allow (get, update, delete) - User with UID 'user123' can read/update/delete their own profile.
+     *   request.auth.uid == 'user123'
+     * @allow (create) - User with UID 'user123' can create their own profile.
+     *   request.auth.uid == 'user123'
+     *   request.resource.data.id == 'user123'
+     * @deny (get, update, delete) - User with UID 'user456' cannot read/update/delete the profile of user 'user123'.
+     *   request.auth.uid == 'user456'
+     * @principle Enforces document ownership for writes. Restricts access to a user's own data tree.
+     */
+    match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages student profiles. Only the corresponding user can read/write their own student profile.
+     * @path /students/{studentId}
+     * @allow (get, update, delete) - User with UID 'student123' can read/update/delete their own student profile.
+     *   request.auth.uid == 'student123'
+     * @allow (create) - User with UID 'student123' can create their own student profile.
+     *   request.auth.uid == 'student123'
+     *   request.resource.data.userId == 'student123'
+     * @deny (get, update, delete) - User with UID 'anotheruser' cannot read/update/delete the student profile of 'student123'.
+     *   request.auth.uid == 'anotheruser'
+     * @principle Enforces document ownership for writes. Restricts access to a user's own data tree. Validates relational integrity between User and Student.
+     */
+    match /students/{studentId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+       function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(resource.data.userId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(resource.data.userId);
+    }
+
+    /**
+     * @description Manages tutor profiles. Only the corresponding user can read/write their own tutor profile. Admins must approve tutors.
+     * @path /tutors/{tutorId}
+     * @allow (get, update, delete) - User with UID 'tutor123' can read/update/delete their own tutor profile.
+     *   request.auth.uid == 'tutor123'
+     * @allow (create) - User with UID 'tutor123' can create their own tutor profile.
+     *   request.auth.uid == 'tutor123'
+     *   request.resource.data.userId == 'tutor123'
+     * @deny (get, update, delete) - User with UID 'anotheruser' cannot read/update/delete the tutor profile of 'tutor123'.
+     *   request.auth.uid == 'anotheruser'
+     * @principle Enforces document ownership for writes. Restricts access to a user's own data tree. Validates relational integrity between User and Tutor.
+     */
+    match /tutors/{tutorId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+       function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(resource.data.userId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(resource.data.userId);
+    }
+
+    /**
+     * @description Manages subjects offered for tutoring. Subjects are publicly readable but only admins can create, update, or delete them.
+     * @path /subjects/{subjectId}
+     * @allow (get, list) - Any user can read/list subjects.
+     * @allow (create, update, delete) - Only users with the 'admin' role can create/update/delete subjects.
+     *   User with UID 'admin123' and role 'admin' can create/update/delete subjects.
+     * @deny (create, update, delete) - User with UID 'student123' and role 'student' cannot create/update/delete subjects.
+     *   request.auth.uid == 'student123'
+     * @principle Restricts write access to administrators. Allows public read access.
+     */
+    match /subjects/{subjectId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAdmin() {
+        return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      }
+
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Manages tutoring sessions. Only the student, tutor, or an admin involved in the session can read the session details. Admins can create/update/delete sessions.
+     * @path /tutoringSessions/{tutoringSessionId}
+     * @allow (get) - Student or tutor involved in the session can read the session details.
+     *   request.auth.uid == resource.data.studentId || request.auth.uid == resource.data.tutorId
+     * @allow (create, update, delete) - Only admins can create/update/delete sessions.
+     *   User with UID 'admin123' and role 'admin' can create/update/delete sessions.
+     * @deny (get) - User not involved in the session cannot read the session details.
+     *   request.auth.uid != resource.data.studentId && request.auth.uid != resource.data.tutorId
+     * @principle Restricts access to authorized participants (student, tutor, admin).
+     */
+    match /tutoringSessions/{tutoringSessionId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAdmin() {
+        return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      }
+
+      allow get: if isSignedIn() && (request.auth.uid == resource.data.studentId || request.auth.uid == resource.data.tutorId || isAdmin());
+      allow list: if false; // Listing tutoring sessions is not supported for security reasons. Implement a query instead.
+      allow create, update, delete: if isAdmin();
+    }
+
+     /**
+      * @description Manages admin profiles.  Only admins can create/update/delete admin profiles.
+      * @path /admins/{adminId}
+      * @allow (get, update, delete) - Admin can read/update/delete their own admin profile.
+      *   request.auth.uid == resource.data.userId
+      * @allow (create) - Only admins can create an admin profile.
+      * @deny (get, update, delete) - Non-admin cannot read/update/delete admin profiles.
+      * @principle Restricts access to authorized administrators.
+      */
+    match /admins/{adminId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAdmin() {
+        return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+       function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isSignedIn() && isOwner(resource.data.userId);
+      allow list: if false;
+      allow create: if isAdmin();
+      allow update: if isExistingOwner(resource.data.userId) && isAdmin();
+      allow delete: if isExistingOwner(resource.data.userId) && isAdmin();
+    }
+  }
+}

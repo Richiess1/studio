@@ -1,0 +1,347 @@
+{
+  "entities": {
+    "Student": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Student",
+      "type": "object",
+      "description": "Represents a student using the tutoring platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Student entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 Student)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The student's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The student's last name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The student's email address.",
+          "format": "email"
+        },
+        "major": {
+          "type": "string",
+          "description": "The student's academic major."
+        },
+        "year": {
+          "type": "number",
+          "description": "The student's academic year (e.g., 1 for freshman, 4 for senior)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "firstName",
+        "lastName",
+        "email",
+        "major",
+        "year"
+      ]
+    },
+    "Tutor": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Tutor",
+      "type": "object",
+      "description": "Represents a tutor registered on the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Tutor entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 Tutor)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The tutor's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The tutor's last name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The tutor's email address.",
+          "format": "email"
+        },
+        "major": {
+          "type": "string",
+          "description": "The tutor's academic major."
+        },
+        "year": {
+          "type": "number",
+          "description": "The tutor's academic year (e.g., 1 for freshman, 4 for senior)."
+        },
+        "isApproved": {
+          "type": "boolean",
+          "description": "Indicates whether the tutor's application has been approved by an administrator."
+        },
+        "subjectIds": {
+          "type": "array",
+          "description": "References to Subjects the tutor is qualified to teach. (Relationship: Tutor 1:N Subject)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "firstName",
+        "lastName",
+        "email",
+        "major",
+        "year",
+        "isApproved"
+      ]
+    },
+    "Subject": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Subject",
+      "type": "object",
+      "description": "Represents a subject for which tutoring is offered.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Subject entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the subject (e.g., 'Calculus', 'Linear Algebra')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the subject."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description"
+      ]
+    },
+    "TutoringSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TutoringSession",
+      "type": "object",
+      "description": "Represents a tutoring session scheduled between a student and a tutor.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the TutoringSession entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to Student. (Relationship: Student 1:N TutoringSession)"
+        },
+        "tutorId": {
+          "type": "string",
+          "description": "Reference to Tutor. (Relationship: Tutor 1:N TutoringSession)"
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Reference to Subject. (Relationship: Subject 1:N TutoringSession)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The start time of the tutoring session.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The end time of the tutoring session.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the tutoring session."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any notes or comments about the tutoring session."
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "tutorId",
+        "subjectId",
+        "startTime",
+        "endTime",
+        "location"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the tutoring platform (student, tutor, or administrator).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity. This is the authentication ID."
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role (e.g., 'student', 'tutor', 'admin')."
+        }
+      },
+      "required": [
+        "id",
+        "role"
+      ]
+    },
+    "Admin": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Admin",
+      "type": "object",
+      "description": "Represents an administrator of the tutoring platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Admin entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 Admin)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The administrator's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The administrator's last name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The administrator's email address.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "firstName",
+        "lastName",
+        "email"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles, including their role (student, tutor, or admin). The `userId` parameter is the Firebase Authentication UID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, matching the Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/students/{studentId}",
+        "definition": {
+          "entityName": "Student",
+          "schema": {
+            "$ref": "#/backend/entities/Student"
+          },
+          "description": "Stores student-specific data, with a `userId` field linking to the corresponding user document.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique identifier for the student."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tutors/{tutorId}",
+        "definition": {
+          "entityName": "Tutor",
+          "schema": {
+            "$ref": "#/backend/entities/Tutor"
+          },
+          "description": "Stores tutor-specific data, including subjects they can teach (`subjectIds`) and an approval status (`isApproved`).",
+          "params": [
+            {
+              "name": "tutorId",
+              "description": "The unique identifier for the tutor."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/subjects/{subjectId}",
+        "definition": {
+          "entityName": "Subject",
+          "schema": {
+            "$ref": "#/backend/entities/Subject"
+          },
+          "description": "Stores information about the subjects offered for tutoring.",
+          "params": [
+            {
+              "name": "subjectId",
+              "description": "The unique identifier for the subject."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tutoringSessions/{tutoringSessionId}",
+        "definition": {
+          "entityName": "TutoringSession",
+          "schema": {
+            "$ref": "#/backend/entities/TutoringSession"
+          },
+          "description": "Stores details of scheduled tutoring sessions, including references to the student, tutor, and subject involved.",
+          "params": [
+            {
+              "name": "tutoringSessionId",
+              "description": "The unique identifier for the tutoring session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/admins/{adminId}",
+        "definition": {
+          "entityName": "Admin",
+          "schema": {
+            "$ref": "#/backend/entities/Admin"
+          },
+          "description": "Stores administrator-specific data, with a `userId` field linking to the corresponding user document.",
+          "params": [
+            {
+              "name": "adminId",
+              "description": "The unique identifier for the administrator."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to ensure security, scalability, and ease of debugging, following the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters). Authorization Independence is achieved by denormalizing user roles and memberships directly within documents, avoiding the need for `get()` calls in security rules, thus enabling atomic operations. Structural Segregation ensures that each collection has a homogeneous security posture, simplifying rules. Access Modeling employs consistent patterns: path-based ownership for private data (e.g., `/users/{userId}/data`), membership maps for collaborative data, and dedicated collections for global roles.  The data structure also explicitly models the state of entities using single dedicated fields. For example, instead of booleans or timestamps, we will use `status`. This approach enhances data clarity and predictability.\n\nTo support the application's core features, the structure includes the following collections:\n\n*   `/users/{userId}`: Stores user profiles, including their role (`student`, `tutor`, or `admin`). This collection uses path-based ownership.\n*   `/students/{studentId}`: Stores student-specific data, with a `userId` field linking to the corresponding user document. This enables easy retrieval of student information.\n*   `/tutors/{tutorId}`: Stores tutor-specific data, including subjects they can teach (`subjectIds`) and an approval status (`isApproved`). This collection uses path-based ownership.\n*   `/subjects/{subjectId}`: Stores information about the subjects offered for tutoring. All subjects are publicly accessible.\n*   `/tutoringSessions/{tutoringSessionId}`: Stores details of scheduled tutoring sessions, including references to the student, tutor, and subject involved.\n*   `/admins/{adminId}`: Stores admin-specific data with a `userId` field linking to the corresponding user document.\n\nThe structure facilitates simple, robust, and easily debuggable security rules. For example, only authenticated admins can create, update, or delete subject. Only the tutor or student involved can view tutoring sessions. Students can only view their own tutoring sessions. Tutors can only view tutoring sessions where they are the tutor.\n\n**Authorization Independence**: The structure avoids hierarchical authorization dependencies by storing user roles directly in the `/users/{userId}` document, and where necessary, denormalizing key authorization data into other collections. This eliminates the need for security rules to perform expensive `get()` operations to check parent document properties.\n\n**QAPs (Rules are not Filters)**: The structure allows secure `list` operations by segregating data based on access requirements. For instance, student data is stored under `/students/{studentId}`, allowing rules to efficiently filter based on the authenticated user's ID. Global roles are managed through the `/admins/{adminId}` collection, enabling simple existence checks in security rules to determine admin privileges."
+  }
+}
