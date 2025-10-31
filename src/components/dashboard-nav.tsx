@@ -3,16 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
-import { type UserRole } from "@/lib/data";
 
 interface DashboardNavProps {
   items: {
     label: string;
     href: string;
     icon: React.ReactNode;
-    role?: UserRole;
+    role?: string;
   }[];
-  userRole: UserRole;
+  userRole?: string;
 }
 
 export function DashboardNav({ items, userRole }: DashboardNavProps) {

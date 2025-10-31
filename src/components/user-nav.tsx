@@ -13,6 +13,7 @@ import {
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { type User } from "@/lib/data";
 import { CreditCard, LogOut, Settings, User as UserIcon } from "lucide-react";
+import { getAuth } from "firebase/auth";
 
 interface UserNavProps {
   user: User;
@@ -21,9 +22,13 @@ interface UserNavProps {
 export function UserNav({ user }: UserNavProps) {
   const userAvatar = PlaceHolderImages.find((img) => img.id === user.avatar);
   const initials = user.name
-    .split(" ")
+    ?.split(" ")
     .map((n) => n[0])
     .join("");
+
+  const handleLogout = () => {
+    getAuth().signOut();
+  };
 
   return (
     <DropdownMenu>
@@ -64,11 +69,9 @@ export function UserNav({ user }: UserNavProps) {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-            <Link href="/">
-              <LogOut className="mr-2 h-4 w-4" />
-              <span>Log out</span>
-            </Link>
+        <DropdownMenuItem onClick={handleLogout}>
+          <LogOut className="mr-2 h-4 w-4" />
+          <span>Log out</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
